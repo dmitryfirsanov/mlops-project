@@ -1,1 +1,46 @@
-# MLOps проект
+# Описание задачи
+
+Обучение модели, которая прогнозирует цену по характеристикам и местоположению объявления. Для оценки на отложенной выборке используются MAE, RMSE и R^2.
+
+## Данные
+
+Датасет расположен в S3. Целевой столбец — `price`. Модель использует числовые характеристики и категории жилья, а разделение выборки выполняется по `listing_id`.
+
+## Настройка S3
+
+Создайте файл `.env` в корне проекта с такими настройками и укажите свои данные.
+
+```dotenv
+AWS_ACCESS_KEY_ID=<идентификатор ключа>
+AWS_SECRET_ACCESS_KEY=<секретный ключ>
+AWS_DEFAULT_REGION=ru-central1
+S3_ENDPOINT_URL=https://storage.yandexcloud.net
+S3_BUCKET=mlops26-course-bucket
+S3_KEY=prepared/train.csv
+```
+
+## Структура проекта
+
+- `notebooks/` — ноутбуки для обучения, сборки sklearn Pipeline и сравнения экспериментов.
+- `src/` — Python-код обучения и API.
+- `tests/` — тесты на pytest.
+
+Конфигурация Docker Compose, GitHub Actions и приложение Streamlit появятся на следующих этапах.
+
+### Обучение модели
+
+Из корня репозитория создайте окружение и установите зависимости.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+После настройки `.env` запустите Jupyter.
+
+```bash
+python -m notebook notebooks/01_training.ipynb
+```
+
+Выполните все ячейки сверху вниз. Ноутбук загрузит датасет из S3, обучит случайный лес и выведет MAE, RMSE и R^2 на тестовой выборке.

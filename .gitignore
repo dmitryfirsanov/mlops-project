@@ -35,3 +35,6 @@ mlflow.db
 .DS_Store
 *.log
 *.tmp
+
+# Local legacy S3 credentials
+/notebooks/secretkeys.py
