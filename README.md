@@ -24,7 +24,7 @@ S3_KEY=prepared/train.csv
 - `notebooks/` — ноутбуки для обучения, сборки sklearn Pipeline и сравнения экспериментов.
 - `src/` — Python-код обучения и API.
 - `tests/` — тесты на pytest.
-- `Dockerfile.train` и `compose.yaml` — образ и сервис пакетного обучения.
+- `Dockerfile.train`, `Dockerfile.api` и `compose.yaml` — образы и сервисы обучения и API.
 
 ### Обучение модели
 
@@ -63,3 +63,34 @@ docker compose up --build --exit-code-from train train
 ```
 
 Сервис `train` читает CSV из S3, обучает Pipeline, выводит метрики и завершает работу. При успешном завершении код выхода равен нулю, а `model.pkl` остаётся в именованном томе `model-artifacts` по пути `/artifacts/model.pkl`. Compose передаёт переменные из `.env` контейнеру при запуске.
+
+### Обучение и запуск API
+
+После настройки `.env` запустите оба сервиса из корня проекта.
+
+```bash
+docker compose up --build
+```
+
+Сначала `train` обучает модель и сохраняет её в том `model-artifacts`. Если обучение завершается с кодом 0, запускается `api` и один раз загружает `model.pkl` из того же тома. Документация API открывается по адресу [http://localhost:8000/docs](http://localhost:8000/docs).
+
+Из другого терминала отправьте запрос.
+
+```bash
+curl --fail-with-body http://127.0.0.1:8000/predict \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "latitude": 55.75,
+    "longitude": 37.61,
+    "accommodates": 2,
+    "bathrooms": 1,
+    "bedrooms": 1,
+    "beds": 1,
+    "minimum_nights": 2,
+    "neighbourhood_cleansed": "Центр",
+    "property_type": "Entire rental unit",
+    "room_type": "Entire home/apt"
+  }'
+```
+
+Ответ содержит прогноз цены в поле `prediction`. Поля `latitude`, `longitude` и `accommodates` обязательны. Остальные признаки можно передать как `null` или опустить.
