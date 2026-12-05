@@ -24,8 +24,7 @@ S3_KEY=prepared/train.csv
 - `notebooks/` — ноутбуки для обучения, сборки sklearn Pipeline и сравнения экспериментов.
 - `src/` — Python-код обучения и API.
 - `tests/` — тесты на pytest.
-
-Конфигурация Docker Compose, GitHub Actions и приложение Streamlit появятся на следующих этапах.
+- `Dockerfile.train` и `compose.yaml` — образ и сервис пакетного обучения.
 
 ### Обучение модели
 
@@ -54,3 +53,13 @@ python -m notebook notebooks/02_pipeline.ipynb
 ```
 
 Ноутбук обучит предобработку и случайный лес в одном Pipeline, сохранит его в `artifacts/model.pkl` и проверит, что прогнозы на тестовой выборке совпадают после загрузки артефакта.
+
+### Пакетное обучение в Docker
+
+Запустите Docker, настройте `.env` по инструкции выше и выполните из корня проекта.
+
+```bash
+docker compose up --build --exit-code-from train train
+```
+
+Сервис `train` читает CSV из S3, обучает Pipeline, выводит метрики и завершает работу. При успешном завершении код выхода равен нулю, а `model.pkl` остаётся в именованном томе `model-artifacts` по пути `/artifacts/model.pkl`. Compose передаёт переменные из `.env` контейнеру при запуске.
